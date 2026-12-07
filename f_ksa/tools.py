@@ -249,4 +249,83 @@ def saudi_holidays():
         "يوم التأسيس السعودي": "22 فبراير من كل عام",
         "يوم العلم السعودي": "11 مارس من كل عام",
         "اليوم الوطني السعودي": "23 سبتمبر من كل عام"
+
+        from difflib import get_close_matches
+
+def tokenize_arabic(text):
+    """16. تقطيع النص العربي المنظف إلى قائمة كلمات (Tokens)"""
+    cleaned = clean_text(text)
+    if cleaned.startswith("❌"):
+        return list()
+    return cleaned.split()
+
+def remove_stopwords(text):
+    """17. إزالة كلمات التوقف العربية الشائعة من النص"""
+    stopwords = {
+        "في", "من", "على", "عن", "إلى", "الى", "مع", "هذا", "هذه", "ذلك", "تلك",
+        "التي", "الذي", "الذين", "كان", "كانت", "يكون", "أن", "ان", "إن", "او", "أو",
+        "ثم", "حتى", "بل", "لا", "ما", "لم", "لن", "قد", "جدا", "جداً", "عند", "بعد", "قبل"
+    }
+    tokens = tokenize_arabic(text)
+    return [w for w in tokens if w not in stopwords]
+
+def saudi_sentiment(text):
+    """18. تحليل المشاعر السريع للنصوص والتعليقات السعودية"""
+    words = remove_stopwords(text)
+    pos_words = {"رائع", "سريع", "ممتاز", "رهيب", "كفو", "جميل", "حماسيه", "ممتعه", "بطل", "فخم"}
+    neg_words = {"سيء", "سيئه", "بطيء", "مشكله", "غالي", "يعلق", "مخصوم", "زفت", "خايس", "فاشل"}
+    
+    score = sum(1 for w in words if w in pos_words) - sum(1 for w in words if w in neg_words)
+    if score > 0:
+        return "إيجابي"
+    elif score < 0:
+        return "سلبي"
+    return "محايد"
+
+def stem_arabic(text):
+    """19. التجذير العربي المبسط (إزالة السوابق واللواحق وإرجاع الكلمات لأصلها)"""
+    words = remove_stopwords(text)
+    prefixes = ("ال", "و", "ف", "ب", "ك", "ل", "لل")
+    suffixes = ("ات", "ون", "ين", "ان", "ه", "ها", "هم", "كم", "نا", "ية", "يه")
+    stems = list()
+    for w in words:
+        word = w
+        for p in prefixes:
+            if word.startswith(p) and len(word) > len(p) + 2:
+                word = word[len(p):]
+                break
+        for s in suffixes:
+            if word.endswith(s) and len(word) > len(s) + 2:
+                word = word[:-len(s)]
+                break
+        stems.append(word)
+    return stems
+
+def spell_check_arabic(word, dictionary=None):
+    """20. التدقيق الإملائي واقتراح التصحيح للكلمات العربية"""
+    if dictionary is None:
+        dictionary = ["المنتج", "رائع", "الرياض", "التوصيل", "سريع", "مشكله", "تحويل", "التطبيق", "الخدمه", "ممتاز"]
+    clean_w = clean_text(word)
+    matches = get_close_matches(clean_w, dictionary, n=1, cutoff=0.6)
+    return matches[0] if matches else clean_w
+
+def smart_search_arabic(query, documents):
+    """21. البحث الذكي داخل المستندات العربية بناءً على تطابق الجذور"""
+    q_stems = set(stem_arabic(query))
+    if not q_stems:
+        return "لم يتم العثور على نتائج"
+    best_doc = None
+    best_score = 0.0
+    for doc in documents:
+        d_stems = set(stem_arabic(doc))
+        if not d_stems:
+            continue
+        score = len(q_stems.intersection(d_stems)) / len(q_stems.union(d_stems))
+        if score > best_score:
+            best_score = score
+            best_doc = doc
+    if best_doc:
+        return {"المستند_المطابق": best_doc, "نسبة_التطابق": f"{round(best_score * 100, 1)}%"}
+    return "لم يتم العثور على مستند مطابق"
+
     }
