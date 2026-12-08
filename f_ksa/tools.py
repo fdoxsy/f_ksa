@@ -249,9 +249,7 @@ def saudi_holidays():
         "يوم التأسيس السعودي": "22 فبراير من كل عام",
         "يوم العلم السعودي": "11 مارس من كل عام",
         "اليوم الوطني السعودي": "23 سبتمبر من كل عام"
-
-        from difflib import get_close_matches
-
+from difflib import get_close_matches
 def tokenize_arabic(text):
     """16. تقطيع النص العربي المنظف إلى قائمة كلمات (Tokens)"""
     cleaned = clean_text(text)
